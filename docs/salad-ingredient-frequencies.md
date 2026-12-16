@@ -1,8 +1,10 @@
 # Salad ingredient frequency data
 
 `assets/data/salad-ingredient-frequencies.json` contains ingredient pools for
-**Fruit**, **Jello**, and **Vegetable**, derived from the ingredient lists in
-`assets/data/salad-ingredients.json`. It does not change the Salad Spinner page.
+**Fruit**, **Jello**, and **Vegetable** for the Salad Spinner. The pools are built
+from `assets/data/salad-ingredients-new.json`, which groups the 650 recipes from
+`assets/data/salads-structured.json` by cookbook. The recipe picker reads that
+source directly.
 
 ## Counts and weights
 
@@ -18,7 +20,8 @@ Each category contains a `recipe_count`, an `ingredient_count`, and an
 An ingredient counts at most once per recipe, even when several entries in a
 recipe normalize to it. A recipe assigned to multiple categories contributes to
 each category. Jello is exclusive: recipes tagged jello have no other category.
-The pools include 51 fruit recipes, 85 jello recipes, and 37 vegetable recipes.
+Recipes assigned to other categories are kept in the ingredient file and
+contribute only if they also have one of the spinner's three categories.
 
 The spinner can draw from `categories.fruit.ingredients` (or `jello` or
 `vegetable`). For each slot, choose in proportion to `weight`, then remove that
@@ -55,9 +58,12 @@ their recipe IDs, categories, original names, and reasons. These exclusions mean
 the counts are conservative and may change after review. A category's recipe count
 still includes recipes containing excluded entries.
 
-Only the structured ingredient lists are counted; ingredients mentioned solely in
-instructions are not extracted. Frequency describes these cookbook transcriptions,
-not ingredient compatibility or a dietary classification.
+The ingredient lists were extracted from recipe text, which often combines
+quantities, directions, and credits. Some ingredients embedded in prose were
+transcribed into the lists. Counts depend on which ingredients were extracted,
+and some quantities or credits are missing. Categories are based on the recipe
+titles and ingredients, with existing classifications and manual corrections
+used where available.
 
 ## Rebuilding and reviewing
 
@@ -67,22 +73,14 @@ From the repository root, run:
 python scripts/build_salad_ingredient_frequencies.py
 ```
 
-The script uses the Python standard library and writes the frequency JSON file.
-Update its `EXCEPTIONS` or `FAMILIES` mappings to resolve entries or adjust grouping,
-then rebuild. Edit the source recipes for transcription corrections.
+The script uses the Python standard library and regenerates the frequency JSON
+file. It reads the ingredient file as a JSON array of cookbook objects, each
+with a `cookbook_title`, `organization`, and `recipes` list. Update the
+ingredient file to reflect changes to the source recipes, then rebuild the
+pools. Update the script's `EXCEPTIONS` or `FAMILIES` mappings to resolve
+ingredient entries or adjust grouping.
 
-The source currently includes three cookbooks and 185 recipes. It has formatting
-defects: a missing comma, stray backticks, a trailing comma, consecutive root
-objects, and two cookbooks sharing an object with repeated metadata keys. The
-script repairs those known structural defects **in memory only**, preserving all
-three cookbooks. It rejects remaining duplicate JSON keys and duplicate recipe IDs,
-and checks that every source recipe record was recovered. Recovery details are
-recorded in `source_read_notes`. The original source file remains unchanged and
-still needs repair before it can be fetched directly as JSON in a browser.
-
-Cookbook metadata is retained once at the top level for page-level attribution.
-
-## Generator prototype
+## Salad Spinner
 
 The Salad Spinner page includes `cookbook-viz/salad-ingredient-generator.html`
 below the existing recipe picker. Its three buttons spin five ingredient columns,
@@ -90,12 +88,5 @@ using the stored weights without replacement. Each spin replaces all five
 ingredients. Water and seasonings are currently included, and there are no locks.
 Motion stops from left to right; reduced-motion preferences show results immediately.
 
-The behavior checks use Node.js and no third-party packages:
-
-```powershell
-node scripts/test_salad_ingredient_generator.cjs
-```
-
-These checks exercise selection, animation lifecycle, data loading and recovery
-with a simulated DOM. To review the actual layout and animation, serve the Jekyll
-site and open the Salad Spinner page on desktop and mobile widths.
+To review the layout and animation, serve the Jekyll site and open the Salad
+Spinner page on desktop and mobile widths.

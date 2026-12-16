@@ -1,0 +1,109 @@
+<style>
+    .fruit-soup-cloud-art {
+        position: relative;
+        max-width: 880px;
+        margin-inline: auto;
+        border-block: 1px solid var(--rule);
+        background: #fffaf1;
+    }
+
+    .fruit-soup-cloud-art canvas { display: block; }
+
+    .fruit-soup-cloud-target {
+        position: absolute;
+        background: transparent;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+    }
+
+    .fruit-soup-cloud-target[aria-pressed="true"] {
+        outline: 2px solid #7c263b;
+        outline-offset: 1px;
+    }
+
+    .fruit-soup-cloud-tooltip {
+        position: absolute;
+        z-index: 1;
+        max-width: calc(100% - 16px);
+        padding: .3rem .55rem;
+        background: var(--ink);
+        color: var(--paper);
+        font: 600 .875rem/1.4 system-ui, sans-serif;
+        pointer-events: none;
+    }
+
+    .fruit-soup-cloud figcaption { max-width: 880px; margin: .65rem auto 0; }
+
+    .fruit-soup-carousel { max-width: 48rem; margin: 2rem auto 0; }
+    .fruit-soup-carousel-heading {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: .5rem 1rem;
+    }
+    .fruit-soup-carousel-heading h2 { margin: 0; }
+
+    .fruit-soup-carousel-controls {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: .5rem;
+        padding: .75rem 0;
+        background: var(--paper);
+    }
+
+    .fruit-soup-carousel-position { grid-column: 2; font: .875rem/1.4 var(--mono); }
+    .fruit-soup-carousel-previous { grid-column: 1; justify-self: start; }
+    .fruit-soup-carousel-next { grid-column: 3; justify-self: end; }
+    .fruit-soup-carousel-step { grid-row: 1; }
+    .fruit-soup-carousel-step,
+    .fruit-soup-carousel-view-all {
+        min-height: 44px;
+        padding: .4rem .6rem;
+        border: 1px solid var(--ink);
+        background: var(--paper);
+        color: var(--ink);
+        font: .875rem/1.4 var(--mono);
+        cursor: pointer;
+    }
+
+    .fruit-soup-carousel-step[aria-disabled="false"]:hover,
+    .fruit-soup-carousel-view-all:hover { background: var(--yellow); }
+    .fruit-soup-carousel-step[aria-disabled="true"] { color: #655f56; cursor: default; }
+    .fruit-soup-recipe-source {
+        display: block;
+        margin-top: .3rem;
+        font: .85rem/1.35 var(--mono);
+        letter-spacing: normal;
+        text-transform: none;
+    }
+    .fruit-soup-recipe-source cite { font-style: normal; }
+    .fruit-soup-carousel .salad-recipe-body { white-space: pre-line; }
+</style>
+
+<div class="fruit-soup-explorer"
+     data-ingredients-url="{{ '/assets/data/fruit-soup-ingredients.json' | relative_url }}"
+     data-recipes-url="{{ '/assets/data/fruit-soup-recipes_compiled.json' | relative_url }}">
+    <figure class="fruit-soup-cloud">
+        <div class="fruit-soup-cloud-art" hidden></div>
+        <figcaption role="status">Enable JavaScript to see the word cloud and matching recipes.</figcaption>
+    </figure>
+    <section class="fruit-soup-carousel" hidden>
+        <div class="fruit-soup-carousel-heading">
+            <h2 tabindex="-1">All recipes</h2>
+            <button class="fruit-soup-carousel-view-all" type="button" hidden>View all</button>
+        </div>
+        <div class="fruit-soup-carousel-controls">
+            <button class="fruit-soup-carousel-step fruit-soup-carousel-previous" type="button" aria-label="Previous recipe"><span aria-hidden="true">‹</span> Previous</button>
+            <span class="fruit-soup-carousel-position" role="status"></span>
+            <button class="fruit-soup-carousel-step fruit-soup-carousel-next" type="button" aria-label="Next recipe">Next <span aria-hidden="true">›</span></button>
+        </div>
+        <div class="fruit-soup-carousel-card"></div>
+    </section>
+</div>
+<script src="{{ '/assets/js/fruit-soup-word-cloud.js' | relative_url }}" type="module"></script>
