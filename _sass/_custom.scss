@@ -258,12 +258,18 @@ blockquote, .blockquote { font-size: 1rem; border-left: 5px solid var(--violet);
     &:disabled { opacity: .65; cursor: wait; }
   }
   .salad-recipe-status { margin: 1rem 0; &:empty { display: none; } }
+}
+
+.salad-recipe-randomizer,
+.fruit-soup-carousel {
   .salad-recipe-card {
     margin-top: 0;
     padding: clamp(1.25rem, 4vw, 3rem);
     background: #fffaf0;
     border: 1px solid var(--ink);
-    box-shadow: 4px 5px 0 var(--pink);
+    box-shadow: 4px 5px 0 var(--recipe-card-shadow-color, var(--pink));
+    color: var(--ink);
+    font-family: var(--mono);
     line-height: 1.75;
     overflow-wrap: anywhere;
   }
@@ -290,6 +296,45 @@ blockquote, .blockquote { font-size: 1rem; border-left: 5px solid var(--violet);
     cite { font-style: normal; }
   }
 }
+
+.fruit-soup-carousel {
+  --recipe-card-shadow-color: var(--yellow);
+
+  .salad-recipe-card {
+    padding: clamp(.875rem, 2vw, 1.5rem);
+    font-size: .95rem;
+    line-height: 1.5;
+  }
+
+  .salad-recipe-title {
+    margin-bottom: .75rem;
+    padding-bottom: .6rem;
+    font-size: 1.15rem;
+    line-height: 1.3;
+  }
+
+  .salad-recipe-body p {
+    margin-bottom: .55rem;
+    &:last-child { margin-bottom: 0; }
+  }
+
+  .salad-recipe-body .fruit-soup-recipe-ingredients {
+    columns: 15rem 2;
+    column-gap: 1.5rem;
+    margin-bottom: .55rem;
+
+    li {
+      break-inside: avoid;
+      margin-top: 0;
+    }
+  }
+
+  .salad-recipe-credit {
+    margin-top: .85rem;
+    padding-top: .55rem;
+  }
+}
+
 /* Ingredient slot machine: paper reels and cookbook print colors. */
 .salad-generator {
   max-width: 64rem;

@@ -12,7 +12,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "assets/data/salad-ingredients.json"
+SOURCE = ROOT / "assets/data/salad-ingredients-new.json"
 OUTPUT = ROOT / "assets/data/salad-ingredient-frequencies.json"
 CATEGORIES = ("fruit", "jello", "vegetable")
 
@@ -47,11 +47,66 @@ EXCEPTIONS = {
     "eggs hard boiled and diced": ["hard-boiled eggs"],
     "kraft mint-flavored apple jelly": ["mint-flavored apple jelly"],
     "devonshire plain melba toast, broken": ["melba toast"],
+    "devonshire plain melba toast": ["melba toast"],
+    "blueberries and juice": ["blueberries"],
+    "blueberries, juice and all": ["blueberries"],
+    "vegetable green coloring": ["green food coloring"],
+    "tomatoes, onions, celery and peppers (2 c.)": ["tomatoes", "onions", "celery", "bell peppers (color unspecified)"],
+    "liquid": None,
+    "juice": None,
 }
 
 # Order matters: juices, seasonings and processed ingredients precede produce.
 # Preparation and fruit shape are combined; flavors and named varieties remain distinct.
 FAMILIES = [
+    (r"\b(?:whole |ground )?cloves\b", "cloves"),
+    (r"\bcircus peanuts\b", "circus peanut candy"),
+    (r"\bsnickers?\b", "snickers candy bars"),
+    (r"\bvanilla (?:instant )?tapioca pudding\b", "vanilla tapioca pudding mix"),
+    (r"\borange tapioca pudding\b", "orange tapioca pudding mix"),
+    (r"\b(?:instant vanilla|vanilla instant) pudding\b", "instant vanilla pudding"),
+    (r"\bvanilla pudding\b", "vanilla pudding mix"),
+    (r"\b(?:beet juice|juice from beets)\b", "beet juice"),
+    (r"\b(?:tomato juice(?: cocktail)?)\b", "tomato juice"),
+    (r"\b(?:condensed |canned )?tomato soup\b", "tomato soup"),
+    (r"\b(?:lemon peel|lemon rind)\b", "lemon peel"),
+    (r"\b(?:juice (?:of|from) [\d/ ]*lemons?)\b", "lemon juice"),
+    (r"\b(?:juice (?:of|from) canned fruit|juice from (?:drained )?fruits?|fruit juice)\b", "fruit juice"),
+    (r"\b(?:grape juice)\b", "grape juice"),
+    (r"\b(?:red cinnamon cand(?:y|ies)|cinnamon cand(?:y|ies))\b", "cinnamon candies"),
+    (r"\b(?:7[ -]?up|seven[ -]up)\b", "7-Up"),
+    (r"\bmountain dew\b", "Mountain Dew"),
+    (r"\b(?:coca[ -]cola|coke)\b", "Coca-Cola"),
+    (r"\bginger\s*ale\b", "ginger ale"),
+    (r"\b(?:whipped topping|dessert topping mix)\b", "whipped topping"),
+    (r"\b(?:eagle brand milk|sweetened condensed milk)\b", "sweetened condensed milk"),
+    (r"\bevaporated (?:skim )?milk\b|\bcarnation milk\b", "evaporated milk"),
+    (r"\bbuttermilk\b", "buttermilk"),
+    (r"\bolive oil\b", "olive oil"),
+    (r"\bvegetable oil\b", "vegetable oil"),
+    (r"\b(?:margarine|oleo)\b", "margarine"),
+    (r"\bbroccoli slaw mix\b", "broccoli slaw mix"),
+    (r"\bbroccoli\b", "broccoli"),
+    (r"\bcauliflower(?:ets)?\b", "cauliflower"),
+    (r"\b(?:whole kernel corn|corn, drained)\b", "corn"),
+    (r"\b(?:black beans)\b", "black beans"),
+    (r"\b(?:yellow wax(?:ed)? beans|yellow string beans)\b", "wax beans"),
+    (r"\bgreen string beans\b", "green beans"),
+    (r"\b(?:avocados?)\b", "avocados"),
+    (r"\b(?:romaine)\b", "romaine lettuce"),
+    (r"\b(?:mushrooms?)\b", "mushrooms"),
+    (r"\b(?:radish(?:es)?)\b", "radishes"),
+    (r"\b(?:raisins)\b", "raisins"),
+    (r"\bblueberries\b", "blueberries"),
+    (r"\bpars(?:le|el)y\b", "parsley"),
+    (r"\bchives\b", "chives"),
+    (r"\bcilantro\b", "cilantro"),
+    (r"\bbasil\b", "basil"),
+    (r"\bshallots?\b", "shallots"),
+    (r"\brhubarb\b", "rhubarb"),
+    (r"\bgooseberries\b", "gooseberries"),
+    (r"\bkiwi\b", "kiwi"),
+    (r"\bpeach halves\b", "peaches"),
     (r"\bcelery seed\b", "celery seed"),
     (r"\balmond extract\b", "almond extract"),
     (r"\bonion flavoring\b", "onion flavoring"),
@@ -96,16 +151,21 @@ FAMILIES = [
     (r"\b(?:lemon juice|lemon, juiced|lemons, juiced)\b", "lemon juice"),
     (r"\borange rind\b", "orange rind"),
     (r"\blemon with rind\b", "lemon with rind"),
-    (r"\bblack cherry (?:jello|gelatin)\b", "black cherry gelatin"),
-    (r"\b(?:raspberry|rasberry) (?:jello|gelatin)\b", "raspberry gelatin"),
-    (r"\blemon(?:-flavored)? (?:jello|gelatin)\b", "lemon gelatin"),
-    (r"\blime (?:jello|gelatin)\b", "lime gelatin"),
-    (r"\borange (?:jello|gelatine?)\b", "orange gelatin"),
-    (r"\bcherry jello\b", "cherry gelatin"),
-    (r"\bstrawberry (?:jello|gelatin)\b", "strawberry gelatin"),
-    (r"\bpeach gelatin\b", "peach gelatin"),
+    (r"\bblack cherry(?:[- ]flavored)? (?:jell[ -]?o|gelatine?)\b", "black cherry gelatin"),
+    (r"\bblack raspberry (?:jell[ -]?o|gelatine?)\b", "black raspberry gelatin"),
+    (r"\borange[- ]pineapple (?:jell[ -]?o|gelatine?)\b", "orange-pineapple gelatin"),
+    (r"\b(?:raspberry|rasberry)(?:[- ]flavored)? (?:jell[ -]?o|gelatine?)\b", "raspberry gelatin"),
+    (r"\blemon(?:[- ]flavored)? (?:jell[ -]?o|gelatine?)\b|\bjell[ -]?o \(lemon\)", "lemon gelatin"),
+    (r"\blime(?:[- ]flavored)? (?:jell[ -]?on?|gelatine?|jelly ring)\b", "lime gelatin"),
+    (r"\borange(?:[- ]flavored)? (?:jell[ -]?o|gelatine?)\b", "orange gelatin"),
+    (r"\bcherry(?:[- ]flavored)? (?:jell[ -]?o|gelatine?)\b", "cherry gelatin"),
+    (r"\bstrawberry(?:[- ]flavored)? (?:jell[ -]?o|gelatine?)\b", "strawberry gelatin"),
+    (r"\bpeach(?:[- ]flavored)? (?:jell[ -]?o|gelatine?)\b", "peach gelatin"),
+    (r"\bapricot(?:[- ]flavored)? (?:jell[ -]?o|gelatine?)\b", "apricot gelatin"),
+    (r"\bgrape(?:[- ]flavored)? (?:jell[ -]?o|gelatine?)\b", "grape gelatin"),
     (r"\bred jello\b", "red gelatin (flavor unspecified)"),
-    (r"\b(?:unflavored gelatin|knox gelatin|gelatine)\b", "unflavored gelatin"),
+    (r"\bjell[ -]?o\b", "gelatin (flavor unspecified)"),
+    (r"\bgelatine?\b", "unflavored gelatin"),
     (r"\bcream cheese\b", "cream cheese"),
     (r"\b(?:cottage cheese|cbttage cheese)\b", "cottage cheese"),
     (r"\bamerican cheese\b", "american cheese"),
@@ -120,7 +180,7 @@ FAMILIES = [
     (r"\bmilk\b", "milk"),
     (r"\bcool whip\b", "cool whip"),
     (r"\bdream whip\b", "dream whip"),
-    (r"\bcream\b", "cream"),
+    (r"\b(?:cream|whip cream)\b", "cream"),
     (r"\bmayonnaise\b", "mayonnaise"),
     (r"\bmiracle whip\b", "miracle whip"),
     (r"\bfrench dressing\b", "french dressing"),
@@ -131,7 +191,7 @@ FAMILIES = [
     (r"\bsalad oil\b", "salad oil"),
     (r"\bcorn oil\b", "corn oil"),
     (r"\bcooking oil\b", "cooking oil"),
-    (r"\bmarshmall?ows\b|\bmarshmellows\b", "marshmallows"),
+    (r"\bmarshmall?ows?\b|\bmarshmellows\b", "marshmallows"),
     (r"\bblack walnuts\b", "black walnuts"),
     (r"\bwalnut(?:s| meats)?\b", "walnuts"),
     (r"\bpecan(?:s| meats)?\b", "pecans"),
@@ -169,7 +229,7 @@ FAMILIES = [
     (r"\bkidney beans\b", "kidney beans"),
     (r"\bpeas\b", "peas"),
     (r"\bturnips\b", "turnips"),
-    (r"\btomatoes\b|\btomato wedges\b", "tomatoes"),
+    (r"\btomato(?:es)?\b(?! (?:paste|sauce))", "tomatoes"),
     (r"\bspinach\b", "spinach"),
     (r"\blettuce\b", "lettuce"),
     (r"\bgarlic\b", "garlic"),
@@ -190,19 +250,21 @@ FAMILIES = [
     (r"\bbananas?\b", "bananas"),
     (r"\bapricots?\b", "apricots"),
     (r"\bpineapple\b", "pineapple"),
-    (r"\bmandarin orange(?:s| slices)?\b", "mandarin oranges"),
+    (r"\bmandarin (?:oranges?|sections|segments)\b", "mandarin oranges"),
     (r"\boranges?\b", "oranges"),
     (r"\bgrapefruit\b", "grapefruit"),
     (r"\bgreen (?:seedless )?grapes\b", "green grapes"),
     (r"\bwhite (?:seedless )?grapes\b", "white grapes"),
     (r"\btokay grapes\b", "tokay grapes"),
     (r"\bred grapes\b", "red grapes"),
+    (r"\bseedless grapes\b", "seedless grapes"),
+    (r"\bgrapes\b", "grapes"),
     (r"\bpeaches\b|\bpeach slices\b", "peaches"),
     (r"\bpears?\b", "pears"),
-    (r"\bstrawberries\b", "strawberries"),
+    (r"\bstrawberr(?:y|ies)\b(?! (?:flavoring|pie filling))", "strawberries"),
     (r"\braspberries\b", "raspberries"),
     (r"\bmelon balls\b", "melon"),
-    (r"\bfruit cocktail\b|\bsalad fruit\b", "fruit cocktail"),
+    (r"\bfruit cocktail\b|\bsalad fruit\b|\bmixed fruit\b", "fruit cocktail"),
     (r"\bprunes\b", "prunes"),
     (r"\bmacaroni\b", "macaroni"),
     (r"\bwater\b", "water"),
@@ -211,64 +273,14 @@ FAMILIES = [
 
 
 def load_cookbooks():
-    """Recover known formatting defects in memory, then decode all cookbook objects."""
-    original = SOURCE.read_text(encoding="utf-8-sig")
-    source = original
-    repairs = []
-    missing_comma = re.compile(r'("organization"\s*:\s*"[^"\n]*")\s*("recipes"\s*:)')
-    source, count = missing_comma.subn(r"\1,\n\2", source)
-    if count:
-        repairs.append(f"Inserted {count} missing comma(s) after organization in memory.")
-    count = source.count("{``")
-    if count:
-        source = source.replace("{``", "{")
-        repairs.append(f"Removed stray backticks from {count} object(s) in memory.")
-    # Match punctuation only outside JSON string literals.
-    trailing = re.compile(r'("(?:\\.|[^"\\])*"\s*)|(,\s*(?=[}\]]))')
-    count = 0
-
-    def remove_trailing(match):
-        nonlocal count
-        if match.group(1) is not None:
-            return match.group(1)
-        count += 1
-        return ""
-
-    source = trailing.sub(remove_trailing, source)
-    if count:
-        repairs.append(f"Removed {count} trailing comma(s) in memory.")
-    source, count = re.subn(r'\],\s*("cookbook_title"\s*:)', r']}\n{\1', source)
-    if count:
-        repairs.append(f"Separated {count} cookbook header(s) sharing a root object in memory.")
-
-    def reject_duplicate_keys(pairs):
-        result = {}
-        for key, value in pairs:
-            if key in result:
-                raise ValueError(f"Duplicate JSON key: {key}")
-            result[key] = value
-        return result
-
-    decoder = json.JSONDecoder(object_pairs_hook=reject_duplicate_keys)
-    cookbooks = []
-    offset = 0
-    while offset < len(source):
-        if source[offset].isspace():
-            offset += 1
-            continue
-        cookbook, offset = decoder.raw_decode(source, offset)
-        if not isinstance(cookbook, dict) or not isinstance(cookbook.get("recipes"), list):
-            raise ValueError("Expected cookbook objects with recipe lists")
-        cookbooks.append(cookbook)
-    if len(cookbooks) > 1:
-        repairs.append(f"Read {len(cookbooks)} consecutive cookbook objects separately.")
-    expected = len(re.findall(r'"recipe_id"\s*:', original))
-    actual = sum(len(cookbook["recipes"]) for cookbook in cookbooks)
-    if actual != expected:
-        raise ValueError(f"Recovered {actual} of {expected} recipe records")
-    if SOURCE.read_text(encoding="utf-8-sig") != original:
-        raise RuntimeError("Source changed during generation; please rerun")
-    return cookbooks, repairs
+    """Read the cookbook groups transcribed from the recipe picker's source."""
+    cookbooks = json.loads(SOURCE.read_text(encoding="utf-8-sig"))
+    if not isinstance(cookbooks, list) or not cookbooks or any(
+        not isinstance(cookbook, dict) or not isinstance(cookbook.get("recipes"), list)
+        for cookbook in cookbooks
+    ):
+        raise ValueError("Expected a JSON array of cookbook objects with recipe lists")
+    return cookbooks
 
 
 def normalize(name):
@@ -285,7 +297,7 @@ def normalize(name):
 
 
 def build():
-    cookbooks, repairs = load_cookbooks()
+    cookbooks = load_cookbooks()
     counts = {category: Counter() for category in CATEGORIES}
     variants = {category: defaultdict(set) for category in CATEGORIES}
     recipe_counts = Counter()
@@ -320,9 +332,9 @@ def build():
                 counts[category].update(found)
     result = {
         "schema_version": 1,
-        "source_file": "assets/data/salad-ingredients.json",
+        "source_file": SOURCE.relative_to(ROOT).as_posix(),
         "source_recipe_count": len(ids),
-        "counting_method": "Number of source recipes containing each normalized ingredient, once per recipe per category. Counts use ingredient lists only, not instruction text.",
+        "counting_method": "Number of source recipes containing each normalized ingredient, once per recipe per category. Counts use the extracted ingredient lists.",
         "weighting_method": "sqrt(recipe_count), rounded to six decimals; sample without replacement and exclude locked ingredients from new draws.",
         "normalization_notes": [
             "Preparation, size, optional status, and fresh/frozen/canned forms are grouped where matched by explicit ingredient-family rules. Original names are retained in source_names.",
@@ -330,7 +342,10 @@ def build():
             "Explicit compound entries are split where unambiguous. Unresolved alternatives and unclear transcriptions are excluded and listed in needs_review.",
             "Water and seasonings remain available; the spinner can filter them without rebuilding counts.",
         ],
-        "source_read_notes": repairs,
+        "source_read_notes": [
+            "Recipe records were derived from assets/data/salads-structured.json.",
+            "Listed ingredients and ingredients extracted from prose are included where recognized.",
+        ],
         "cookbooks": [{"title": c["cookbook_title"], "organization": c["organization"],
                        "recipe_count": len(c["recipes"])} for c in cookbooks],
         "categories": {},
