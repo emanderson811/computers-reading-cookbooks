@@ -3,6 +3,27 @@
 
 <title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }}</title>
 {% if site.description %}<meta name="description" content="{{ site.description }}">{% endif %}
+{% assign preview_image = page.image | default: '' | strip %}
+{% assign preview_alt = page.image-alt | default: page.alt %}
+{% if preview_image == empty %}
+  {% assign preview_image = site.homepage_image.path %}
+  {% assign preview_alt = site.homepage_image.alt %}
+{% else %}
+  {% assign image_prefix = preview_image | slice: 0, 8 %}
+  {% unless preview_image contains '://' or image_prefix == '/assets/' %}
+    {% assign first_character = preview_image | slice: 0, 1 %}
+    {% if first_character == '/' %}
+      {% assign preview_image = preview_image | remove_first: '/' %}
+    {% endif %}
+    {% assign preview_image = preview_image | prepend: '/assets/' %}
+  {% endunless %}
+{% endif %}
+<meta property="og:title" content="{% if page.homepage %}{{ site.title | escape }}{% else %}{{ page.title | default: site.title | escape }}{% endif %}">
+<meta property="og:description" content="{{ page.excerpt | default: site.description | strip_html | normalize_whitespace | escape }}">
+<meta property="og:type" content="{% if page.collection == 'posts' %}article{% else %}website{% endif %}">
+<meta property="og:url" content="{{ page.url | absolute_url | escape }}">
+<meta property="og:image" content="{{ preview_image | absolute_url | escape }}">
+{% if preview_alt %}<meta property="og:image:alt" content="{{ preview_alt | escape }}">{% endif %}
 {% if site.author %}<meta name="author" content="{{ site.author }}">{% endif %}
 <!-- built with bootstrap5-template https://github.com/thecdil/bootstrap5-template -->
 <meta name="generator" content="thecdil/bootstrap5-template">

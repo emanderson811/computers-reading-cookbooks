@@ -11,6 +11,9 @@
 #
 title: Computers Reading Cookbooks
 description: "Exploring Iowa community cookbooks through food history and computational text analysis."
+homepage_image:
+  path: /assets/cover-illustration.jpg
+  alt: "Vintage line illustration of a cook holding a spiral-bound cookbook."
 year: 2025
 author: emanderson811 
 # add search box to navbar, true/false
@@ -23,7 +26,7 @@ search: false
 #
 # use url for the domain, e.g. https://thecdil.github.io
 # on gh-pages follow the pattern: https://username.github.io
-url: https://emanderson811.github.io/computers-reading-cookbooks/
+url: https://emanderson811.github.io
 # use baseurl to add subsection of the domain, e.g. /timelinejs-template
 # on gh-pages this is a / followed by the name of the repository
 # baseurl is your github repository's name prefixed with a /

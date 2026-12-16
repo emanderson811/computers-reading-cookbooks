@@ -14,7 +14,7 @@ Throughout this project, one type of recipe has caught my eye over and over agai
 
 Frequently appearing in chapters of Iowa's community cookbooks titled "Ethnic Food" or "Our Heritage", examples most often contain spices and dried fruit simmered in water or grape juice and thickened with tapioca. Serving suggestions vary, with contributors explaining their personal serving suggestions: the soup can be served hot or cold, as a full meal, plain, over ice cream, or topped with whipped cream or a dash of brandy. Several specifically mention fruit soup being a Christmas or New Year's family tradition. 
 
-{% include image-float.html objectid="/assets/tx715-2-m53-f66x-1960-norwegian-fruit-soup.jpg" width="" float="end" caption="From Food for Fellowship, 1960" alt="recipe for Norwegian Fruit Soup with a hand-drawn stick figure man holding up a fish." %}
+{% include image-float.html objectid="/assets/tx715-2-m53-f66x-1960-norwegian-fruit-soup.jpg" width="25" float="end" caption="From Food for Fellowship, 1960" alt="recipe for Norwegian Fruit Soup with a hand-drawn stick figure man holding up a fish." %}
 
 The particular version of fruit soup discussed here has its historical roots in Scandinavian countries, but soups containing fruit are also part of cuisines across Europe, the Middle East, and Asia. In *The Minnesota Ethnic Food Book*, authors Kaplan, Hoover, and Moore describe the distinction between fruit soup recipes from different Scandanavian traditions: 
 
