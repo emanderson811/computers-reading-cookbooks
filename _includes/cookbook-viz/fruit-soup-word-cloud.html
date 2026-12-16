@@ -35,6 +35,80 @@
 
     .fruit-soup-cloud figcaption { max-width: 880px; margin: .65rem auto 0; }
 
+    .fruit-soup-explorer { container-type: inline-size; }
+    .fruit-soup-comparisons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+        align-items: start;
+        gap: 1.5rem;
+        max-width: 48rem;
+        margin: 1.5rem auto 0;
+    }
+    .fruit-soup-comparisons[hidden] { display: none; }
+    .fruit-soup-unpaired { --pairing-accent: var(--violet); }
+    .fruit-soup-comparison h3 {
+        margin: 0 0 .4rem;
+        font-size: 1.4rem;
+    }
+    .fruit-soup-comparison p {
+        margin: 0 0 .75rem;
+        font: .85rem/1.4 var(--mono);
+    }
+    .fruit-soup-comparison-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .fruit-soup-comparison-list button {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: .5rem;
+        width: 100%;
+        min-height: 44px;
+        padding: .4rem .65rem;
+        border: 0;
+        background: linear-gradient(
+            to right,
+            color-mix(in srgb, var(--pairing-accent) 16%, var(--paper)) var(--pairing-size),
+            transparent var(--pairing-size)
+        );
+        color: var(--ink);
+        font: .9rem/1.3 system-ui, sans-serif;
+        font-variant-numeric: tabular-nums;
+        text-align: left;
+        cursor: pointer;
+    }
+    .fruit-soup-comparison-list button:hover { background-color: var(--yellow); }
+    .fruit-soup-comparison-list button[aria-pressed="true"] {
+        box-shadow: inset 3px 0 0 var(--pairing-accent);
+        font-weight: 700;
+    }
+
+    @container (min-width: 72rem) {
+        .fruit-soup-cloud-layout:has(> .fruit-soup-comparisons:not([hidden])) {
+            display: grid;
+            grid-template-areas:
+                "cloud paired"
+                "recipes unpaired";
+            grid-template-columns: minmax(0, 1fr) 15.5rem;
+            align-items: start;
+            gap: 1.5rem;
+        }
+        .fruit-soup-cloud-layout:has(> .fruit-soup-comparisons:not([hidden])) > .fruit-soup-cloud {
+            grid-area: cloud;
+            margin-bottom: 0;
+        }
+        .fruit-soup-comparisons:not([hidden]) { display: contents; }
+        .fruit-soup-pairings { grid-area: paired; margin-top: 1.5rem; }
+        .fruit-soup-unpaired { grid-area: unpaired; }
+        .fruit-soup-comparisons:not([hidden]) + .fruit-soup-carousel {
+            grid-area: recipes;
+            width: 100%;
+            margin-top: 0;
+        }
+    }
+
     .fruit-soup-carousel { max-width: 48rem; margin: 2rem auto 0; }
     .fruit-soup-carousel-heading {
         display: flex;
@@ -89,21 +163,35 @@
 <div class="fruit-soup-explorer"
      data-ingredients-url="{{ '/assets/data/fruit-soup-ingredients.json' | relative_url }}"
      data-recipes-url="{{ '/assets/data/fruit-soup-recipes_compiled.json' | relative_url }}">
-    <figure class="fruit-soup-cloud">
-        <div class="fruit-soup-cloud-art" hidden></div>
-        <figcaption role="status">Enable JavaScript to see the word cloud and matching recipes.</figcaption>
-    </figure>
-    <section class="fruit-soup-carousel" hidden>
-        <div class="fruit-soup-carousel-heading">
-            <h2 tabindex="-1">All recipes</h2>
-            <button class="fruit-soup-carousel-view-all" type="button" hidden>View all</button>
+    <div class="fruit-soup-cloud-layout">
+        <figure class="fruit-soup-cloud">
+            <div class="fruit-soup-cloud-art" hidden></div>
+            <figcaption role="status">Enable JavaScript to see the word cloud and matching recipes.</figcaption>
+        </figure>
+        <div class="fruit-soup-comparisons" hidden>
+            <section class="fruit-soup-comparison fruit-soup-pairings">
+                <h3 tabindex="-1"></h3>
+                <p>Ranked by how many recipes contain both ingredients. Select one to view matching recipes.</p>
+                <ol class="fruit-soup-comparison-list" role="list"></ol>
+            </section>
+            <section class="fruit-soup-comparison fruit-soup-unpaired">
+                <h3 tabindex="-1"></h3>
+                <p></p>
+                <ol class="fruit-soup-comparison-list" role="list"></ol>
+            </section>
         </div>
-        <div class="fruit-soup-carousel-controls">
-            <button class="fruit-soup-carousel-step fruit-soup-carousel-previous" type="button" aria-label="Previous recipe"><span aria-hidden="true">‹</span> Previous</button>
-            <span class="fruit-soup-carousel-position" role="status"></span>
-            <button class="fruit-soup-carousel-step fruit-soup-carousel-next" type="button" aria-label="Next recipe">Next <span aria-hidden="true">›</span></button>
-        </div>
-        <div class="fruit-soup-carousel-card"></div>
-    </section>
+        <section class="fruit-soup-carousel" hidden>
+            <div class="fruit-soup-carousel-heading">
+                <h2 tabindex="-1">All recipes</h2>
+                <button class="fruit-soup-carousel-view-all" type="button" hidden>View all</button>
+            </div>
+            <div class="fruit-soup-carousel-controls">
+                <button class="fruit-soup-carousel-step fruit-soup-carousel-previous" type="button" aria-label="Previous recipe"><span aria-hidden="true">‹</span> Previous</button>
+                <span class="fruit-soup-carousel-position" role="status"></span>
+                <button class="fruit-soup-carousel-step fruit-soup-carousel-next" type="button" aria-label="Next recipe">Next <span aria-hidden="true">›</span></button>
+            </div>
+            <div class="fruit-soup-carousel-card"></div>
+        </section>
+    </div>
 </div>
 <script src="{{ '/assets/js/fruit-soup-word-cloud.js' | relative_url }}" type="module"></script>

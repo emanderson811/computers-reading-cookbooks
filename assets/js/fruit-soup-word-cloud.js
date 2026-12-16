@@ -87,8 +87,34 @@
         return card;
     }
 
-    function connectCarousel(art, carousel, matches, allRecipes) {
+    function renderIngredientRanking(section, entries, limit, onSelect) {
+        const ranked = entries
+            .sort((a, b) => b.recipes.length - a.recipes.length || a.ingredient.localeCompare(b.ingredient, 'en'))
+            .slice(0, limit);
+        const rows = ranked.map((entry) => {
+            const row = document.createElement('li');
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.setAttribute('aria-label', `${entry.ingredient}, ${entry.recipes.length} recipes`);
+            button.setAttribute('aria-pressed', 'false');
+            button.style.setProperty('--pairing-size', `${100 * entry.recipes.length / ranked[0].recipes.length}%`);
+            const count = document.createElement('span');
+            count.textContent = entry.recipes.length;
+            button.append(entry.ingredient, count);
+            button.addEventListener('click', () => onSelect(button, entry));
+            row.append(button);
+            return row;
+        });
+        section.querySelector('ol').replaceChildren(...rows);
+    }
+
+    function connectCarousel(art, carousel, comparisons, matches, allRecipes) {
         const heading = carousel.querySelector('h2');
+        const pairings = comparisons.querySelector('.fruit-soup-pairings');
+        const pairingsHeading = pairings.querySelector('h3');
+        const unpaired = comparisons.querySelector('.fruit-soup-unpaired');
+        const unpairedHeading = unpaired.querySelector('h3');
+        const unpairedNote = unpaired.querySelector('p');
         const controls = carousel.querySelector('.fruit-soup-carousel-controls');
         const position = carousel.querySelector('.fruit-soup-carousel-position');
         const card = carousel.querySelector('.fruit-soup-carousel-card');
@@ -113,6 +139,54 @@
             next.setAttribute('aria-disabled', String(currentIndex === recipes.length - 1));
         }
 
+        function showResults(title, results) {
+            heading.textContent = title;
+            recipes = results;
+            currentIndex = 0;
+            showRecipe();
+        }
+
+        function showComparisons(ingredient, ingredientRecipes, color) {
+            const ingredientRecipeSet = new Set(ingredientRecipes);
+            const paired = [];
+            const neverPaired = [];
+            for (const [other, candidates] of matches) {
+                if (other === ingredient) continue;
+                const shared = candidates.filter((recipe) => ingredientRecipeSet.has(recipe));
+                if (shared.length) {
+                    paired.push({ingredient: other, recipes: shared, title: `Recipes with ${ingredient} and ${other}`});
+                } else {
+                    neverPaired.push({ingredient: other, recipes: candidates, title: `Recipes with ${other}`});
+                }
+            }
+
+            let activeButton;
+            function selectResult(button, entry) {
+                const clearResult = activeButton === button;
+                activeButton?.setAttribute('aria-pressed', 'false');
+                activeButton = clearResult ? undefined : button;
+                activeButton?.setAttribute('aria-pressed', 'true');
+                if (clearResult) {
+                    showResults(`Recipes with ${ingredient}`, ingredientRecipes);
+                } else {
+                    showResults(entry.title, entry.recipes);
+                }
+                heading.focus();
+            }
+
+            pairingsHeading.textContent = `Most commonly paired with ${ingredient}`;
+            pairings.style.setProperty('--pairing-accent', color);
+            pairings.hidden = paired.length === 0;
+            renderIngredientRanking(pairings, paired, 10, selectResult);
+
+            unpairedHeading.textContent = `Never paired with ${ingredient}`;
+            unpairedNote.textContent = neverPaired.length
+                ? 'Ranked by how many recipes list each ingredient. Select one to view its recipes.'
+                : `Every other ingredient appears with ${ingredient} in at least one recipe.`;
+            renderIngredientRanking(unpaired, neverPaired, 5, selectResult);
+            comparisons.hidden = false;
+        }
+
         function stepRecipe(offset) {
             const index = currentIndex + offset;
             if (index < 0 || index >= recipes.length) return;
@@ -125,18 +199,20 @@
 
         function setIngredientFilter(target) {
             selectedIngredient = target?.dataset.ingredient;
-            recipes = matches.get(selectedIngredient) ?? allRecipes;
-            currentIndex = 0;
             if (selectedIngredient) {
+                const selectedRecipes = matches.get(selectedIngredient);
                 carousel.style.setProperty('--recipe-card-shadow-color', target.dataset.color);
+                showResults(`Recipes with ${selectedIngredient}`, selectedRecipes);
+                showComparisons(selectedIngredient, selectedRecipes, target.dataset.color);
             } else {
                 carousel.style.removeProperty('--recipe-card-shadow-color');
+                showResults('All recipes', allRecipes);
+                comparisons.hidden = true;
             }
-            heading.textContent = selectedIngredient ? `Recipes with ${selectedIngredient}` : 'All recipes';
             viewAll.hidden = !selectedIngredient;
-            showRecipe();
             restoreSelection();
-            heading.focus();
+            const comparisonHeading = pairings.hidden ? unpairedHeading : pairingsHeading;
+            (comparisons.hidden ? heading : comparisonHeading).focus();
         }
 
         art.addEventListener('click', (event) => {
@@ -299,7 +375,8 @@
             }
             const art = figure.querySelector('.fruit-soup-cloud-art');
             const carousel = explorer.querySelector('.fruit-soup-carousel');
-            const restoreSelection = connectCarousel(art, carousel, matches, recipes);
+            const comparisons = explorer.querySelector('.fruit-soup-comparisons');
+            const restoreSelection = connectCarousel(art, carousel, comparisons, matches, recipes);
             const ingredients = Array.from(matches, ([ingredient, results]) => [ingredient, results.length])
                 .sort(([ingredientA, countA], [ingredientB, countB]) =>
                     countB - countA || ingredientA.localeCompare(ingredientB, 'en')
@@ -320,7 +397,7 @@
                     restoreSelection();
                     renderedWidth = width;
                     art.hidden = false;
-                    status.textContent = `${ingredients.length} ingredients across ${recipes.length} recipes. Hover for counts or select an ingredient to filter the recipes.`;
+                    status.textContent = `${ingredients.length} ingredients across ${recipes.length} recipes. Select an ingredient to see pairings and matching recipes.`;
                 } catch (error) {
                     art.hidden = true;
                     status.textContent = 'The fruit soup word cloud could not be drawn.';

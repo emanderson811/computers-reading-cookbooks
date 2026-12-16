@@ -184,6 +184,26 @@ img { display: block; max-width: 100%; height: auto; }
 .site-prose figure { margin: 1.5rem 0; }
 .figure-caption, .post-meta, .post-tags, .text-muted { color: #57534e !important; }
 .figure-caption { font: .8rem/1.6 var(--mono); }
+.figure.image-float {
+  max-width: 100%;
+  .figure-img { width: 100%; }
+
+  &.image-float-end {
+    float: right;
+    margin: 0 0 1.25rem 1.25rem;
+  }
+
+  &.w-100 {
+    float: none !important;
+    margin-inline: 0 !important;
+  }
+
+  @media (max-width: 575.98px) {
+    float: none !important;
+    width: 100% !important;
+    margin-inline: 0 !important;
+  }
+}
 .site-prose pre { padding: 1.25rem; background: var(--ink); color: var(--green); overflow-x: auto; }
 .site-prose pre code { color: inherit; }
 code, kbd, pre, samp { font-family: var(--mono); }
@@ -191,6 +211,11 @@ code { color: var(--blue); }
 blockquote, .blockquote { font-size: 1rem; border-left: 5px solid var(--violet); padding-left: 1rem; margin: 1.5rem 0; }
 .blockquote-footer { text-align: right; font-size: .9rem; color: #57534e; }
 .blockquote-footer cite { font-style: normal; }
+.blockquote-figure { margin: 1.5rem 0; }
+.blockquote-figure blockquote { margin: 0; font: italic 1.0625rem/1.65 var(--heading-font); }
+.blockquote-figure blockquote > :last-child { margin-bottom: 0; }
+.blockquote-figure figcaption { margin-top: .65rem; text-align: right; }
+.blockquote-figure cite { font-style: normal; }
 .site-prose table { color: var(--ink); }
 .site-prose th { background: var(--yellow); }
 .site-prose td, .site-prose th { padding: .6rem; border-bottom: 1px solid var(--rule); }
